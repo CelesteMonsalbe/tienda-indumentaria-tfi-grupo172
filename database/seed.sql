@@ -23,7 +23,7 @@ INSERT INTO variante (producto_id, talle, color, cantidad_disponible) VALUES
   (1, 'S', 'Negro', 5),
   (1, 'M', 'Negro', 8),
   (1, 'M', 'Blanco', 3),
-  (2, '38', 'Negro', 4),
+  (2, '38', 'Negro', 0),
   (2, '40', 'Negro', 6);
 
 -- Ingreso de mercadería (variantes 1 y 2) + movimientos de ingreso
@@ -37,14 +37,13 @@ INSERT INTO movimiento_stock (variante_id, tipo, cantidad, usuario_id, referenci
   (1, 'ingreso', 5, 1, 'ingreso', 1),
   (2, 'ingreso', 8, 1, 'ingreso', 1);
 
--- Ingreso registrado por una vendedora, pendiente de costo (precio_compra NULL): variante 4 (pantalón 38 negro)
+-- Ingreso registrado por una vendedora, pendiente de costo (precio_compra NULL): variante 4 (pantalón 38 negro).
+-- Mientras no tenga precio NO suma stock ni genera movimiento: la variante 4 sigue en 0 y no se puede vender.
+-- Cuando el administrador cargue el precio, recién ahí se suman las 4 unidades y se registra el movimiento 'ingreso'.
 INSERT INTO ingreso (proveedor_id, usuario_id) VALUES (1, 2);
 
 INSERT INTO ingreso_item (ingreso_id, variante_id, cantidad_recibida, cantidad_fallada, precio_compra) VALUES
   (2, 4, 4, 0, NULL);
-
-INSERT INTO movimiento_stock (variante_id, tipo, cantidad, usuario_id, referencia_tipo, referencia_id) VALUES
-  (4, 'ingreso', 4, 2, 'ingreso', 2);
 
 -- Venta minorista de ejemplo (variante 1: talle S negro)
 INSERT INTO venta (cliente_id, total, descuento, usuario_id) VALUES
@@ -63,7 +62,7 @@ INSERT INTO cliente (nombre, cuit, contacto, direccion_envio) VALUES
   ('Boutique Rosario', '30-12345678-9', '341-555-1234', 'San Martín 1234, Rosario');
 
 INSERT INTO pedido (cliente_id, estado, direccion_envio, descuento) VALUES
-  (1, 'pendiente', 'San Martín 1234, Rosario', 0);
+  (1, 'confirmado', 'San Martín 1234, Rosario', 0);
 
 INSERT INTO pedido_item (pedido_id, variante_id, cantidad, precio_unitario_aplicado) VALUES
   (1, 3, 3, 8500.00);
@@ -79,6 +78,7 @@ INSERT INTO movimiento_stock (variante_id, tipo, cantidad, usuario_id, referenci
 INSERT INTO pago (pedido_id, monto, usuario_id) VALUES
   (1, 5000.00, 1);
 
--- Historia de estados del pedido
+-- Historia de estados del pedido: se crea pendiente y pasa a confirmado al recibir la seña
 INSERT INTO historial_estado_pedido (pedido_id, estado, usuario_id, motivo) VALUES
-  (1, 'pendiente', 1, 'Pedido creado');
+  (1, 'pendiente', 1, 'Pedido creado'),
+  (1, 'confirmado', 1, 'Seña recibida');

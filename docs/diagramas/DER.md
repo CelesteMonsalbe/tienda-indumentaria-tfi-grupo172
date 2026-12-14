@@ -176,7 +176,8 @@ su dirección de envío y su descuento; los pagos (la seña es el primero) y la
 historia de estados se registran en tablas propias.
 
 **Abastecimiento** — `PROVEEDOR`, `INGRESO`, `INGRESO_ITEM`: cada ingreso
-agrupa lo recibido de un proveedor, con precio de compra por ítem.
+agrupa lo recibido de un proveedor, con precio de compra por ítem (el stock
+se suma cuando el ítem tiene precio).
 
 **Trazabilidad** — `MOVIMIENTO_STOCK`: historial de todo cambio de stock
 (ingreso, venta, reserva, liberación, confirmación de pedido, ajuste, falla).
@@ -226,12 +227,19 @@ permisos se validan en el backend, no en la base.
 - `historial_estado_pedido` conserva la secuencia de estados con fecha,
   usuario y motivo; `pedido.estado` guarda solo el estado actual. Escribir el
   historial en cada cambio de estado es responsabilidad del backend.
-- `ingreso_item.precio_compra` admite `NULL`: un ingreso con el costo sin
+- `ingreso_item.precio_compra` admite `NULL`: un ítem recibido con el costo sin
   cargar queda "pendiente de costo". Lo registra el perfil operativo (solo
-  cantidades) y el administrador completa el precio.
+  cantidades) y **todavía no suma stock**: esa mercadería no es apta para la
+  venta hasta que el administrador complete el precio. Al completarlo, el
+  backend, en una sola transacción, guarda el precio, suma el stock
+  (disponible y fallado) y registra el movimiento `ingreso`.
 - `venta_item.costo_unitario_aplicado` guarda el costo de la unidad al momento
-  de la venta, para calcular el margen bruto. Puede ser `NULL` si el costo
-  todavía no estaba cargado; esas ventas quedan fuera del cálculo del margen.
+  de la venta, para calcular el margen bruto. Es obligatorio (`NOT NULL`): como
+  la mercadería sin costo no tiene stock, siempre hay un costo que aplicar.
+  El costo sale del último `precio_compra` cargado de esa variante.
+- Cancelar un pedido (solo si no está despachado ni totalmente pagado) libera
+  el stock reservado y conserva los pagos: la seña no se devuelve. Los pagos
+  de un pedido cancelado siguen contando como ingreso en los reportes.
 
 ### Convención de `origen` en `movimiento_stock`
 

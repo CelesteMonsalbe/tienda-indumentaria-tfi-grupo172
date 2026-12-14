@@ -32,8 +32,10 @@ cambiar con las variables `PGUSER`, `PGHOST` y `PGPORT`.
 
 | Archivo | Contenido |
 |---|---|
-| `src/schema.test.ts` | Unicidad de variantes, bajas lógicas, stock sin negativos, origen de venta, pagos, costo pendiente |
+| `src/schema.test.ts` | Unicidad de variantes, bajas lógicas, stock sin negativos, origen de venta, pagos, costo pendiente, venta sin costo |
 | `src/pedido-totales.test.ts` | Total, pagado y saldo de un pedido (vista `v_pedido_totales`) |
 | `src/stock-atomico.test.ts` | Concurrencia sobre la última unidad y operaciones todo o nada |
 | `src/helpers.ts` | Conexión y reseteo de la base de test |
 | `globalSetup.js` | Recrea la base de test una vez antes de todas las corridas |
+| `src/ingreso-pendiente.test.ts` | El ítem sin precio no suma stock; al completar el precio se suma una sola vez y todo o nada |
+| `src/cancelacion-pedido.test.ts` | Cancelar libera el stock reservado, conserva la seña y no se puede repetir ni hacer sobre pedidos despachados o pagados |

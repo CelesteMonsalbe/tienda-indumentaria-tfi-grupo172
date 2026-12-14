@@ -101,7 +101,7 @@ Table venta_item {
   cantidad integer [not null]
   precio_unitario_aplicado decimal(10,2) [not null]
   origen origen_stock [not null, default: 'disponible', note: 'solo disponible o fallado']
-  costo_unitario_aplicado decimal(10,2) [note: 'NULL si todavía no se cargó el costo']
+  costo_unitario_aplicado decimal(10,2) [not null, note: 'obligatorio: no se vende mercadería sin costo cargado']
 }
 
 Table pedido {
@@ -154,7 +154,7 @@ Table ingreso_item {
   variante_id integer [not null, ref: > variante.id]
   cantidad_recibida integer [not null]
   cantidad_fallada integer [not null, default: 0]
-  precio_compra decimal(10,2) [note: 'NULL = ingreso pendiente de costo']
+  precio_compra decimal(10,2) [note: 'NULL = pendiente de costo: todavía no suma stock; al cargar el precio el backend suma el stock en una transacción']
 }
 
 Table movimiento_stock {

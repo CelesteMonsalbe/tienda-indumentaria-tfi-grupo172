@@ -28,6 +28,7 @@ export async function resetDb(client: Client): Promise<void> {
 
 /** Códigos de error de PostgreSQL usados en los tests. */
 export const PG = {
+  NOT_NULL: '23502',
   UNIQUE: '23505',
   FOREIGN_KEY: '23503',
   CHECK: '23514',

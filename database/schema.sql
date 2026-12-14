@@ -79,8 +79,9 @@ CREATE TABLE venta_item (
   precio_unitario_aplicado  NUMERIC(10,2) NOT NULL CHECK (precio_unitario_aplicado >= 0),
   -- De qué contador sale la unidad vendida (venta normal vs. oferta de stock fallado)
   origen                    origen_stock NOT NULL DEFAULT 'disponible' CHECK (origen IN ('disponible', 'fallado')),
-  -- Costo de la unidad al momento de la venta (para el margen bruto). NULL si todavía no se cargó el costo.
-  costo_unitario_aplicado   NUMERIC(10,2) CHECK (costo_unitario_aplicado >= 0)
+  -- Costo de la unidad al momento de la venta (para el margen bruto).
+  -- Obligatorio: no se vende mercadería cuyo costo todavía no fue cargado.
+  costo_unitario_aplicado   NUMERIC(10,2) NOT NULL CHECK (costo_unitario_aplicado >= 0)
 );
 
 -- ---------- Pedido (mayorista) ----------
@@ -131,9 +132,9 @@ SELECT
   COALESCE(i.subtotal, 0) - p.descuento - COALESCE(g.pagado, 0) AS saldo
 FROM pedido p
 LEFT JOIN (SELECT pedido_id, SUM(cantidad * precio_unitario_aplicado) AS subtotal
-           FROM pedido_item GROUP BY pedido_id) i ON i.pedido_id = p.id
+            FROM pedido_item GROUP BY pedido_id) i ON i.pedido_id = p.id
 LEFT JOIN (SELECT pedido_id, SUM(monto) AS pagado
-           FROM pago GROUP BY pedido_id) g ON g.pedido_id = p.id;
+            FROM pago GROUP BY pedido_id) g ON g.pedido_id = p.id;
 
 -- ---------- Ingreso de mercadería ----------
 CREATE TABLE ingreso (
@@ -149,7 +150,9 @@ CREATE TABLE ingreso_item (
   variante_id         INTEGER NOT NULL REFERENCES variante(id),
   cantidad_recibida   INTEGER NOT NULL CHECK (cantidad_recibida >= 0),
   cantidad_fallada    INTEGER NOT NULL DEFAULT 0 CHECK (cantidad_fallada >= 0),
-  -- NULL = ingreso pendiente de costo: lo registra el perfil operativo y el administrador completa el precio.
+  -- NULL = ítem pendiente de costo: lo registra el perfil operativo (solo cantidades) y todavía NO suma stock.
+  -- Cuando el administrador completa el precio, el backend, en una sola transacción, guarda el precio,
+  -- suma el stock (disponible y fallado) y registra el movimiento 'ingreso'.
   precio_compra       NUMERIC(10,2) CHECK (precio_compra >= 0)
 );
 
