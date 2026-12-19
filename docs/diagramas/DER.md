@@ -27,6 +27,7 @@ erDiagram
     USUARIO ||--o{ MOVIMIENTO_STOCK : ejecuta
     USUARIO ||--o{ PAGO : registra
     USUARIO ||--o{ HISTORIAL_ESTADO_PEDIDO : ejecuta
+    USUARIO ||--o{ SESION : tiene
 
     USUARIO {
         int id PK
@@ -34,7 +35,16 @@ erDiagram
         varchar_150 email UK
         varchar_255 password_hash
         rol_usuario rol
+        boolean activo
         timestamp creado_en
+    }
+
+    SESION {
+        uuid id PK
+        int usuario_id FK
+        timestamptz creado_en
+        timestamptz expira_en
+        timestamptz revocado_en
     }
 
     PRODUCTO {
@@ -181,11 +191,20 @@ agrupa lo recibido de un proveedor, con precio de compra por ítem.
 **Trazabilidad** — `MOVIMIENTO_STOCK`: historial de todo cambio de stock
 (ingreso, venta, reserva, liberación, confirmación de pedido, ajuste, falla).
 
-**Usuarios** — `USUARIO`: dos roles (administrador / operativo); los
-permisos se validan en el backend, no en la base.
+**Usuarios y sesiones** — `USUARIO`, `SESION`: dos roles (administrador /
+operativo); los permisos se validan en el backend. Una cuenta puede tener
+varias sesiones; estas no almacenan JWT ni contraseñas.
 
 ## Decisiones de diseño
 
+- `usuario.activo` permite desactivar sin borrar historial. Un índice único
+  sobre `lower(email)` impide duplicados por mayúsculas; las nuevas escrituras
+  se normalizarán en el backend. La migración no modifica correos existentes.
+- `sesion` identifica cada sesión con UUID generado por la aplicación;
+  `expira_en` debe ser posterior a `creado_en` y `revocado_en`, si existe,
+  no puede ser anterior a la creación. La validez y la revocación son
+  responsabilidad del backend; los índices apoyan consultas por usuario,
+  expiración y revocación.
 - El precio y la dirección de envío se copian al momento de la operación
   (`venta_item`, `pedido_item`, `pedido.direccion_envio`): un cambio
   posterior en el catálogo o en el cliente no altera operaciones ya

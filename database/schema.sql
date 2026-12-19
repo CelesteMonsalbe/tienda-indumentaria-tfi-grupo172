@@ -18,8 +18,27 @@ CREATE TABLE usuario (
   email          VARCHAR(150) NOT NULL UNIQUE,
   password_hash  VARCHAR(255) NOT NULL,
   rol            rol_usuario NOT NULL,
+  activo         BOOLEAN NOT NULL DEFAULT TRUE,
   creado_en      TIMESTAMP NOT NULL DEFAULT now()
 );
+
+-- Unicidad sin distinguir mayúsculas; la aplicación normaliza nuevas escrituras.
+CREATE UNIQUE INDEX usuario_email_lower_uidx ON usuario (lower(email));
+
+-- El UUID identifica la sesión; no contiene el JWT ni credenciales.
+CREATE TABLE sesion (
+  id           UUID PRIMARY KEY,
+  usuario_id   INTEGER NOT NULL REFERENCES usuario(id),
+  creado_en    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expira_en    TIMESTAMPTZ NOT NULL,
+  revocado_en  TIMESTAMPTZ,
+  CONSTRAINT sesion_expiracion_posterior CHECK (expira_en > creado_en),
+  CONSTRAINT sesion_revocacion_posterior CHECK (revocado_en IS NULL OR revocado_en >= creado_en)
+);
+
+CREATE INDEX sesion_usuario_idx ON sesion (usuario_id);
+CREATE INDEX sesion_expira_idx ON sesion (expira_en);
+CREATE INDEX sesion_revocado_idx ON sesion (revocado_en) WHERE revocado_en IS NOT NULL;
 
 -- ---------- Producto y Variante ----------
 CREATE TABLE producto (

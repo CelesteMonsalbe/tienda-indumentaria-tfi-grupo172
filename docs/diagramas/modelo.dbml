@@ -40,10 +40,25 @@ Enum estado_pedido {
 Table usuario {
   id serial [pk]
   nombre varchar(100) [not null]
-  email varchar(150) [not null, unique]
+  email varchar(150) [not null, unique, note: 'Índice único adicional sobre lower(email); nuevas escrituras normalizadas por el backend']
   password_hash varchar(255) [not null]
   rol rol_usuario [not null]
+  activo boolean [not null, default: true]
   creado_en timestamp [not null, default: `now()`]
+}
+
+Table sesion {
+  id uuid [pk, note: 'Generado por la aplicación; no es el JWT']
+  usuario_id integer [not null, ref: > usuario.id]
+  creado_en timestamptz [not null, default: `now()`]
+  expira_en timestamptz [not null, note: 'Mayor que creado_en']
+  revocado_en timestamptz [note: 'NULL o mayor o igual que creado_en']
+
+  indexes {
+    usuario_id
+    expira_en
+    revocado_en [note: 'Índice SQL parcial: solo valores no nulos']
+  }
 }
 
 Table producto {

@@ -12,6 +12,7 @@ describe('API de salud', () => {
     expect(response.body).toEqual({ status: 'ok' });
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(response.headers['access-control-allow-credentials']).toBe('true');
     expect(check).not.toHaveBeenCalled();
     const denied = await request(app).get('/api/health').set('Origin', 'http://otro.example');
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
