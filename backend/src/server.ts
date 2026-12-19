@@ -16,7 +16,7 @@ const pool = createPool(env.db);
 pool.on('error', () => { console.error('Error inesperado en el pool de PostgreSQL'); });
 const auth = new AuthService(new AuthRepository(pool), new Tokens(env.jwt), env.jwt.expiresInMinutes);
 const users = new UsersService(new UsersRepository(pool), new AdminTransactionRepository(pool));
-const app = createApp(new HealthService(new HealthRepository(pool)), env.corsOrigins, auth, env.nodeEnv === 'production', users);
+const app = createApp(new HealthService(new HealthRepository(pool)), env.corsOrigins, auth, env.nodeEnv === 'production', users, env.nodeEnv === 'development');
 const server = app.listen(env.port, () => { console.log(`API escuchando en el puerto ${env.port}`); });
 
 function shutdown() {

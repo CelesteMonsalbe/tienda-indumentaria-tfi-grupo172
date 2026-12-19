@@ -9,8 +9,9 @@ import type { AuthService } from './services/auth.service';
 import { authRoutes } from './routes/auth.routes';
 import { usersRoutes } from './routes/users.routes';
 import type { UsersService } from './services/users.service';
+import { docsRoutes } from './routes/docs.routes';
 
-export function createApp(service: HealthService, corsOrigins: string[], auth?: AuthService, production = false, users?: UsersService) {
+export function createApp(service: HealthService, corsOrigins: string[], auth?: AuthService, production = false, users?: UsersService, docsEnabled = false) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -19,6 +20,7 @@ export function createApp(service: HealthService, corsOrigins: string[], auth?: 
   app.use('/api/users', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+  if (docsEnabled && !production) app.use('/api/docs', docsRoutes());
   if (auth) app.use('/api/auth', authRoutes(auth, corsOrigins, production));
   if (auth && users) app.use('/api/users', usersRoutes(auth, users, corsOrigins));
   app.use('/api', healthRoutes(service));

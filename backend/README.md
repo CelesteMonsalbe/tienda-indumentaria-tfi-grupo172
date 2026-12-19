@@ -43,6 +43,45 @@ Invoke-RestMethod http://localhost:3000/api/health/db
 
 La API incluye autenticación y administración de usuarios; los módulos de negocio aún no están implementados. CORS no impide solicitudes directas. Para despliegue público debe evaluarse la exposición de salud y la conexión segura a PostgreSQL.
 
+## Documentación interactiva de la API
+
+Con `NODE_ENV=development`, después de configurar las variables locales e iniciar
+el backend con `npm run dev`, acceder a `http://localhost:3000/api/docs/`.
+La especificación OpenAPI 3.0.3 está en
+`http://localhost:3000/api/docs/openapi.json`. Estas rutas no se habilitan en
+producción ni en el entorno de pruebas por defecto. Swagger UI sirve sus recursos
+localmente y no utiliza un validador remoto.
+
+Para probar escrituras desde Swagger, agregar el origen exacto desde el que se
+abre la interfaz a `CORS_ORIGINS`, por ejemplo `http://localhost:3000`, junto con
+el origen del frontend si corresponde. `localhost` y `127.0.0.1` son orígenes
+distintos. El navegador establece `Origin`; el backend rechaza escrituras con
+origen ausente o no autorizado, incluidos login y logout. Swagger UI conserva la
+cookie HttpOnly en el navegador, sin mostrar el JWT. La cookie es Secure en
+producción; usar HTTPS y frontend/backend del mismo sitio en ese entorno.
+
+Ejemplo de login desde el frontend, con datos ficticios y su origen permitido:
+
+```js
+await fetch('http://localhost:3000/api/auth/login', {
+  method: 'POST', credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'usuario@example.invalid', password: 'clave ficticia de prueba' }),
+});
+```
+
+Una solicitud autenticada reutiliza la cookie del navegador:
+
+```js
+const response = await fetch('http://localhost:3000/api/auth/me', { credentials: 'include' });
+const { user } = await response.json();
+```
+
+Al incorporar endpoints, actualizar `src/docs/openapi.ts` junto con sus rutas y
+validaciones, reutilizar los componentes existentes y agregar pruebas de contrato.
+La suite unitaria valida la especificación localmente y compara rutas y métodos
+con los routers; también deben revisarse los esquemas y ejemplos al cambiar un contrato.
+
 ## Administración de usuarios
 
 Los seis endpoints requieren una sesión válida de administrador. `POST` y `PATCH`
