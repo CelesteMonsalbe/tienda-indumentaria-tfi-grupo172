@@ -19,7 +19,7 @@ export default function App() {
               <Route path="/" element={<Inicio />} />
               <Route path="/productos" element={<EnConstruccion titulo="Productos y stock" />} />
               <Route path="/ventas" element={<EnConstruccion titulo="Ventas" />} />
-              <Route path="/pedidos" element={<EnConstruccion titulo="Pedidos mayoristas" />} />
+              <Route path="/pedidos" element={<EnConstruccion titulo="Pedidos de clientes" />} />
               <Route path="/ingresos" element={<EnConstruccion titulo="Ingresos de mercadería" />} />
 
               <Route element={<RequireAuth roles={['administrador']} />}>

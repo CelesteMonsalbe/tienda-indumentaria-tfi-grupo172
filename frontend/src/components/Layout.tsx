@@ -11,7 +11,7 @@ const MENU: ItemMenu[] = [
     { ruta: '/', texto: 'Inicio', roles: ['administrador', 'operativo'] },
     { ruta: '/productos', texto: 'Productos y stock', roles: ['administrador', 'operativo'] },
     { ruta: '/ventas', texto: 'Ventas', roles: ['administrador', 'operativo'] },
-    { ruta: '/pedidos', texto: 'Pedidos mayoristas', roles: ['administrador', 'operativo'] },
+    { ruta: '/pedidos', texto: 'Pedidos de clientes', roles: ['administrador', 'operativo'] },
     { ruta: '/ingresos', texto: 'Ingresos de mercadería', roles: ['administrador', 'operativo'] },
     { ruta: '/reportes', texto: 'Reportes', roles: ['administrador'] },
     { ruta: '/usuarios', texto: 'Usuarios', roles: ['administrador'] },
