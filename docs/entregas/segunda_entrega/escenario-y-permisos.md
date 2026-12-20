@@ -50,9 +50,12 @@ operativo (vendedoras).
 | Alta y edición de productos (incluye precio de venta) | Sí | No |
 | Consulta de catálogo y variantes | Sí | Sí |
 | Registro de venta minorista | Sí | Sí |
-| Registro y gestión de pedidos mayoristas (crear, confirmar, despachar) | Sí | Sí |
+| Registro y gestión de pedidos mayoristas (crear, confirmar, despachar, marcar listo para retirar, entregar) | Sí | Sí |
+| Registro de pagos de un pedido (seña o pago total) | Sí | Sí |
+| Cancelación de un pedido (no despachado, entregado ni pagado por completo; la seña no se devuelve) | Sí | Sí |
 | Registro de ingreso de mercadería (cantidades) | Sí | Sí |
-| Registro y consulta del precio de compra a proveedores | Sí | No |
+| Consulta de ingresos pendientes de precio de compra | Sí | Sí |
+| Carga y consulta del precio de compra (al cargarlo, el ingreso suma stock) | Sí | No |
 | Gestión de proveedores (alta y edición) | Sí | No |
 | Registro de una discrepancia de stock (ajuste, estado pendiente) | Sí | Sí |
 | Resolución definitiva de un ajuste de stock | Sí | No |
@@ -60,7 +63,7 @@ operativo (vendedoras).
 | Consulta del listado completo de clientes | Sí | No |
 | Carga de datos de un cliente puntual al tomar un pedido | Sí | Sí |
 | Reporte de ventas por producto/talle/color | Sí | No |
-| Reporte de ganancias | Sí | No |
+| Reporte de ganancias (margen bruto y señas retenidas) | Sí | No |
 
 **Punto a validar con el tutor:** si el operativo puede consultar el
 historial de compras de un cliente puntual al atenderlo, distinguiéndolo
