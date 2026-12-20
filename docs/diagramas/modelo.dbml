@@ -32,9 +32,15 @@ Enum estado_ajuste {
 Enum estado_pedido {
   pendiente
   confirmado
+  listo_para_retirar
   despachado
   entregado
   cancelado
+}
+
+Enum tipo_entrega {
+  envio
+  retiro
 }
 
 Table usuario {
@@ -101,7 +107,7 @@ Table venta_item {
   cantidad integer [not null]
   precio_unitario_aplicado decimal(10,2) [not null]
   origen origen_stock [not null, default: 'disponible', note: 'solo disponible o fallado']
-  costo_unitario_aplicado decimal(10,2) [note: 'NULL si todavía no se cargó el costo']
+  costo_unitario_aplicado decimal(10,2) [not null, note: 'obligatorio: no se vende mercadería sin costo cargado']
 }
 
 Table pedido {
@@ -109,11 +115,12 @@ Table pedido {
   cliente_id integer [not null, ref: > cliente.id]
   fecha timestamp [not null, default: `now()`]
   estado estado_pedido [not null, default: 'pendiente']
-  direccion_envio text [note: 'copia de la dirección del cliente al momento del pedido']
+  tipo_entrega tipo_entrega [not null, note: 'envio a domicilio o retiro en el local']
+  direccion_envio text [note: 'copia de la dirección del cliente; obligatorio si tipo_entregaa = envio']
   numero_seguimiento varchar(100)
   descuento decimal(10,2) [not null, default: 0]
 
-  Note: 'Total, pagado y saldo no se guardan: se calculan (suma de ítems - descuento; suma de pagos). Ver la vista v_pedido_totales en schema.sql.'
+    Note: 'Total, pagado y saldo no se guardan: se calculan (suma de ítems - descuento; suma de pagos). Ver la vista v_pedido_totales en schema.sql. CHECK: despachado solo con envío; listo_para_retirar solo con retiro.'
 }
 
 Table pago {
@@ -154,7 +161,7 @@ Table ingreso_item {
   variante_id integer [not null, ref: > variante.id]
   cantidad_recibida integer [not null]
   cantidad_fallada integer [not null, default: 0]
-  precio_compra decimal(10,2) [note: 'NULL = ingreso pendiente de costo']
+  precio_compra decimal(10,2) [note: 'NULL = pendiente de costo: todavía no suma stock; al cargar el precio el backend suma el stock en una transacción']
 }
 
 Table movimiento_stock {
