@@ -57,12 +57,13 @@ UPDATE variante SET cantidad_disponible = cantidad_disponible - 1 WHERE id = 1;
 INSERT INTO movimiento_stock (variante_id, tipo, cantidad, usuario_id, referencia_tipo, referencia_id) VALUES
   (1, 'venta', 1, 2, 'venta', 1);
 
--- Cliente mayorista + pedido pendiente (variante 3: talle M blanco), reserva de 3 unidades
+-- Cliente + pedido pendiente (variante 3: talle M blanco), reserva de 3 unidades
 INSERT INTO cliente (nombre, cuit, contacto, direccion_envio) VALUES
   ('Boutique Rosario', '30-12345678-9', '341-555-1234', 'San Martín 1234, Rosario');
 
-INSERT INTO pedido (cliente_id, estado, direccion_envio, descuento) VALUES
-  (1, 'confirmado', 'San Martín 1234, Rosario', 0);
+-- Cliente + pedido con envío, confirmado con seña (variante 3: talle M blanco), reserva de 3 unidades
+INSERT INTO pedido (cliente_id, estado, tipo_entrega, direccion_envio, descuento) VALUES
+  (1, 'confirmado', 'envio', 'San Martín 1234, Rosario', 0);
 
 INSERT INTO pedido_item (pedido_id, variante_id, cantidad, precio_unitario_aplicado) VALUES
   (1, 3, 3, 8500.00);

@@ -126,4 +126,16 @@ describe('cancelación de pedidos', () => {
         expect(await cancelar(1)).toBe(false);
         expect(await variante3()).toEqual({ cantidad_disponible: 0, cantidad_reservada: 3 });
     });
+
+        test('se puede cancelar un pedido con retiro que está listo para retirar (con seña)', async () => {
+        await db.query(`UPDATE pedido SET tipo_entrega = 'retiro', estado = 'listo_para_retirar' WHERE id = 1`);
+        expect(await cancelar(1)).toBe(true);
+        expect(await variante3()).toEqual({ cantidad_disponible: 3, cantidad_reservada: 0 });
+    });
+
+    test('no se puede cancelar un pedido entregado', async () => {
+        await db.query(`UPDATE pedido SET estado = 'entregado' WHERE id = 1`);
+        expect(await cancelar(1)).toBe(false);
+        expect(await variante3()).toEqual({ cantidad_disponible: 0, cantidad_reservada: 3 });
+    });
 });

@@ -39,3 +39,4 @@ cambiar con las variables `PGUSER`, `PGHOST` y `PGPORT`.
 | `globalSetup.js` | Recrea la base de test una vez antes de todas las corridas |
 | `src/ingreso-pendiente.test.ts` | El ítem sin precio no suma stock; al completar el precio se suma una sola vez y todo o nada |
 | `src/cancelacion-pedido.test.ts` | Cancelar libera el stock reservado, conserva la seña y no se puede repetir ni hacer sobre pedidos despachados o pagados |
+| `src/entrega-pedido.test.ts` | Envío exige dirección; `despachado` solo con envío y `listo_para_retirar` solo con retiro |

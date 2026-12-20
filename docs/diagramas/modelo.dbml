@@ -32,9 +32,15 @@ Enum estado_ajuste {
 Enum estado_pedido {
   pendiente
   confirmado
+  listo_para_retirar
   despachado
   entregado
   cancelado
+}
+
+Enum tipo_entrega {
+  envio
+  retiro
 }
 
 Table usuario {
@@ -109,11 +115,12 @@ Table pedido {
   cliente_id integer [not null, ref: > cliente.id]
   fecha timestamp [not null, default: `now()`]
   estado estado_pedido [not null, default: 'pendiente']
-  direccion_envio text [note: 'copia de la dirección del cliente al momento del pedido']
+  tipo_entrega tipo_entrega [not null, note: 'envio a domicilio o retiro en el local']
+  direccion_envio text [note: 'copia de la dirección del cliente; obligatorio si tipo_entregaa = envio']
   numero_seguimiento varchar(100)
   descuento decimal(10,2) [not null, default: 0]
 
-  Note: 'Total, pagado y saldo no se guardan: se calculan (suma de ítems - descuento; suma de pagos). Ver la vista v_pedido_totales en schema.sql.'
+    Note: 'Total, pagado y saldo no se guardan: se calculan (suma de ítems - descuento; suma de pagos). Ver la vista v_pedido_totales en schema.sql. CHECK: despachado solo con envío; listo_para_retirar solo con retiro.'
 }
 
 Table pago {

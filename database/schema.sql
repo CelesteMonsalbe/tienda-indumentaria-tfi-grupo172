@@ -9,7 +9,9 @@ CREATE TYPE tipo_movimiento AS ENUM ('ingreso', 'venta', 'reserva', 'liberacion'
 -- Contador de stock de una variante: de cuál sale (o a cuál se suma) una cantidad.
 CREATE TYPE origen_stock AS ENUM ('disponible', 'reservado', 'fallado');
 CREATE TYPE estado_ajuste AS ENUM ('pendiente', 'resuelto');
-CREATE TYPE estado_pedido AS ENUM ('pendiente', 'confirmado', 'despachado', 'entregado', 'cancelado');
+CREATE TYPE estado_pedido AS ENUM ('pendiente', 'confirmado', 'listo_para_retirar', 'despachado', 'entregado', 'cancelado');
+-- Cómo recibe el cliente su pedido: envío a domicilio o retiro en el local.
+CREATE TYPE tipo_entrega AS ENUM ('envio', 'retiro');
 
 -- ---------- Usuario ----------
 CREATE TABLE usuario (
@@ -90,10 +92,18 @@ CREATE TABLE pedido (
   cliente_id          INTEGER NOT NULL REFERENCES cliente(id),
   fecha               TIMESTAMP NOT NULL DEFAULT now(),
   estado              estado_pedido NOT NULL DEFAULT 'pendiente',
+  tipo_entrega        tipo_entrega NOT NULL,
   direccion_envio     TEXT,
   numero_seguimiento  VARCHAR(100),
-  descuento           NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (descuento >= 0)
+  descuento           NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (descuento >= 0),
   -- Total, pagado y saldo NO se guardan: se calculan (ver vista v_pedido_totales).
+  -- Un pedido con envío necesita dirección.
+  CONSTRAINT chk_pedido_envio_con_direccion
+    CHECK (tipo_entrega <> 'envio' OR (direccion_envio IS NOT NULL AND btrim(direccion_envio) <> '')),
+  -- 'despachado' solo existe para envíos y 'listo_para_retirar' solo para retiros.
+  CONSTRAINT chk_pedido_estado_segun_entrega
+    CHECK ((estado <> 'despachado' OR tipo_entrega = 'envio')
+      AND (estado <> 'listo_para_retirar' OR tipo_entrega = 'retiro'))
 );
 
 CREATE TABLE pedido_item (

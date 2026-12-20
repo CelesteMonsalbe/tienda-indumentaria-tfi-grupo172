@@ -96,6 +96,7 @@ erDiagram
         int cliente_id FK
         timestamp fecha
         estado_pedido estado
+        tipo_entrega tipo_entrega
         text direccion_envio
         varchar_100 numero_seguimiento
         numeric_10_2 descuento
@@ -172,8 +173,9 @@ variante (talle/color) mantiene tres contadores de stock independientes
 
 **Pedidos mayoristas** — `CLIENTE`, `PEDIDO`, `PEDIDO_ITEM`, `PAGO`,
 `HISTORIAL_ESTADO_PEDIDO`: el pedido reserva stock desde su creación, guarda
-su dirección de envío y su descuento; los pagos (la seña es el primero) y la
-historia de estados se registran en tablas propias.
+si se entrega por envío (con dirección) o por retiro en el local, y su
+descuento; los pagos (la seña es el primero) y la historia de estados se
+registran en tablas propias.
 
 **Abastecimiento** — `PROVEEDOR`, `INGRESO`, `INGRESO_ITEM`: cada ingreso
 agrupa lo recibido de un proveedor, con precio de compra por ítem (el stock
@@ -237,7 +239,15 @@ permisos se validan en el backend, no en la base.
   de la venta, para calcular el margen bruto. Es obligatorio (`NOT NULL`): como
   la mercadería sin costo no tiene stock, siempre hay un costo que aplicar.
   El costo sale del último `precio_compra` cargado de esa variante.
-- Cancelar un pedido (solo si no está despachado ni totalmente pagado) libera
+- `pedido.tipo_entrega` distingue envío y retiro en el local, para cualquier
+  cliente. Los estados siguen dos caminos: envío `pendiente → confirmado →
+  despachado → entregado`; retiro `pendiente → confirmado → listo_para_retirar
+  → entregado`. La base impide `despachado` en un retiro y
+  `listo_para_retirar` en un envío, y exige dirección si es envío.
+- Un pedido que sigue `pendiente` (sin seña) más de 3 días se muestra como
+  vencido para que se contacte al cliente o se cancele. El plazo es una regla
+  de la aplicación: no se guarda en la base (se calcula con `pedido.fecha`).
+- Cancelar un pedido (solo si no está despachado, entregado ni totalmente pagado) libera
   el stock reservado y conserva los pagos: la seña no se devuelve. Los pagos
   de un pedido cancelado siguen contando como ingreso en los reportes.
 

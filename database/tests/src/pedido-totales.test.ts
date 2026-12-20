@@ -38,12 +38,12 @@ describe('v_pedido_totales: total = ítems − descuento; saldo = total − paga
 
   test('un pedido sin pagos debe todo el total', async () => {
     const { rows } = await db.query(
-      `INSERT INTO pedido (cliente_id, direccion_envio) VALUES (1, 'Otra dirección') RETURNING id`,
+      `INSERT INTO pedido (cliente_id, tipo_entrega, direccion_envio) VALUES (1, 'envio', 'Otra dirección') RETURNING id`,
     );
     const id = rows[0].id;
     await db.query(
       `INSERT INTO pedido_item (pedido_id, variante_id, cantidad, precio_unitario_aplicado)
-       VALUES ($1, 5, 2, 15000)`,
+        VALUES ($1, 5, 2, 15000)`,
       [id],
     );
     expect(await totales(id)).toEqual({ total: 30000, pagado: 0, saldo: 30000 });
