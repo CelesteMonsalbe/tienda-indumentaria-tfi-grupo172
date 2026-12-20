@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
 import { Inicio } from './pages/Inicio';
 import { EnConstruccion } from './pages/EnConstruccion';
+import { Usuarios } from './pages/Usuarios';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
 
               <Route element={<RequireAuth roles={['administrador']} />}>
                 <Route path="/reportes" element={<EnConstruccion titulo="Reportes" />} />
+                <Route path="/usuarios" element={<Usuarios />} />
               </Route>
             </Route>
           </Route>

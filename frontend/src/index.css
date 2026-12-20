@@ -22,3 +22,15 @@ button { padding: 9px 12px; border: 0; border-radius: 6px; background: #2563eb; 
 .ok { color: #15803d; }
 .error { color: #b91c1c; }
 .cargando { padding: 30px; }
+
+h3 { margin: 0; font-size: 1.05rem; }
+select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; background: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+button.secundario { background: #e5e7eb; color: #222; }
+.form-linea { background: #fff; padding: 20px; border-radius: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; margin-bottom: 24px; }
+.form-linea h3, .form-linea .error { grid-column: 1 / -1; }
+.tabla { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+.tabla th, .tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+.tabla th { background: #f3f4f6; font-size: .85rem; text-transform: uppercase; color: #555; }
+.tabla tr.inactivo td { color: #999; }
+.paginacion { display: flex; gap: 12px; align-items: center; margin-top: 12px; }

@@ -14,6 +14,7 @@ const MENU: ItemMenu[] = [
     { ruta: '/pedidos', texto: 'Pedidos mayoristas', roles: ['administrador', 'operativo'] },
     { ruta: '/ingresos', texto: 'Ingresos de mercadería', roles: ['administrador', 'operativo'] },
     { ruta: '/reportes', texto: 'Reportes', roles: ['administrador'] },
+    { ruta: '/usuarios', texto: 'Usuarios', roles: ['administrador'] },
 ];
 
 export function Layout() {
