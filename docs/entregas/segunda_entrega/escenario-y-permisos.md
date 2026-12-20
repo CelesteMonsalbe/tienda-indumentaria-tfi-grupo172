@@ -50,9 +50,9 @@ operativo (vendedoras).
 | Alta y edición de productos (incluye precio de venta) | Sí | No |
 | Consulta de catálogo y variantes | Sí | Sí |
 | Registro de venta minorista | Sí | Sí |
-| Registro y gestión de pedidos mayoristas (crear, confirmar, despachar) | Sí | Sí |
+| Registro y gestión de pedidos mayoristas (crear, confirmar, despachar, marcar listo para retirar, entregar) | Sí | Sí |
 | Registro de pagos de un pedido (seña o pago total) | Sí | Sí |
-| Cancelación de un pedido (no despachado ni pagado por completo; la seña no se devuelve) | Sí | Sí |
+| Cancelación de un pedido (no despachado, entregado ni pagado por completo; la seña no se devuelve) | Sí | Sí |
 | Registro de ingreso de mercadería (cantidades) | Sí | Sí |
 | Consulta de ingresos pendientes de precio de compra | Sí | Sí |
 | Carga y consulta del precio de compra (al cargarlo, el ingreso suma stock) | Sí | No |
