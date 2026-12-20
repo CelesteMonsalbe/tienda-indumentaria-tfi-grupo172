@@ -73,8 +73,8 @@ describe('venta_item.origen', () => {
   test('acepta disponible y fallado', async () => {
     for (const origen of ['disponible', 'fallado']) {
       const r = await db.query(
-        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, origen)
-         VALUES (1, 1, 1, 100, $1)`,
+        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, costo_unitario_aplicado, origen)
+        VALUES (1, 1, 1, 100, 50, $1)`,
         [origen],
       );
       expect(r.rowCount).toBe(1);
@@ -84,8 +84,8 @@ describe('venta_item.origen', () => {
   test('rechaza reservado: una venta no sale del stock reservado', async () => {
     await expect(
       db.query(
-        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, origen)
-         VALUES (1, 1, 1, 100, 'reservado')`,
+        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, costo_unitario_aplicado, origen)
+        VALUES (1, 1, 1, 100, 50, 'reservado')`,
       ),
     ).rejects.toMatchObject({ code: PG.CHECK });
   });
@@ -115,7 +115,7 @@ describe('ingreso_item.precio_compra (ingreso pendiente de costo)', () => {
   test('acepta NULL', async () => {
     const r = await db.query(
       `INSERT INTO ingreso_item (ingreso_id, variante_id, cantidad_recibida, precio_compra)
-       VALUES (1, 5, 3, NULL)`,
+      VALUES (1, 5, 3, NULL)`,
     );
     expect(r.rowCount).toBe(1);
   });
@@ -124,13 +124,40 @@ describe('ingreso_item.precio_compra (ingreso pendiente de costo)', () => {
     await expect(
       db.query(
         `INSERT INTO ingreso_item (ingreso_id, variante_id, cantidad_recibida, precio_compra)
-         VALUES (1, 5, 3, -1)`,
+        VALUES (1, 5, 3, -1)`,
       ),
     ).rejects.toMatchObject({ code: PG.CHECK });
   });
 
-  test('el seed incluye un ingreso pendiente de costo', async () => {
+    test('el seed incluye un ingreso pendiente de costo', async () => {
     const r = await db.query(`SELECT count(*)::int AS n FROM ingreso_item WHERE precio_compra IS NULL`);
     expect(r.rows[0].n).toBe(1);
+  });
+
+  test('el ítem pendiente del seed NO suma stock ni genera movimiento', async () => {
+    const v = await db.query(`SELECT cantidad_disponible FROM variante WHERE id = 4`);
+    expect(v.rows[0].cantidad_disponible).toBe(0);
+    const m = await db.query(`SELECT count(*)::int AS n FROM movimiento_stock WHERE variante_id = 4`);
+    expect(m.rows[0].n).toBe(0);
+  });
+});
+
+describe('venta_item.costo_unitario_aplicado (no se vende sin costo)', () => {
+  test('rechaza un ítem de venta sin costo', async () => {
+    await expect(
+      db.query(
+        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, costo_unitario_aplicado)
+        VALUES (1, 1, 1, 8500, NULL)`,
+      ),
+    ).rejects.toMatchObject({ code: PG.NOT_NULL });
+  });
+
+  test('rechaza un costo negativo', async () => {
+    await expect(
+      db.query(
+        `INSERT INTO venta_item (venta_id, variante_id, cantidad, precio_unitario_aplicado, costo_unitario_aplicado)
+        VALUES (1, 1, 1, 8500, -1)`,
+      ),
+    ).rejects.toMatchObject({ code: PG.CHECK });
   });
 });

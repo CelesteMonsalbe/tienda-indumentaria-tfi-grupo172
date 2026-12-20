@@ -9,7 +9,9 @@ CREATE TYPE tipo_movimiento AS ENUM ('ingreso', 'venta', 'reserva', 'liberacion'
 -- Contador de stock de una variante: de cuál sale (o a cuál se suma) una cantidad.
 CREATE TYPE origen_stock AS ENUM ('disponible', 'reservado', 'fallado');
 CREATE TYPE estado_ajuste AS ENUM ('pendiente', 'resuelto');
-CREATE TYPE estado_pedido AS ENUM ('pendiente', 'confirmado', 'despachado', 'entregado', 'cancelado');
+CREATE TYPE estado_pedido AS ENUM ('pendiente', 'confirmado', 'listo_para_retirar', 'despachado', 'entregado', 'cancelado');
+-- Cómo recibe el cliente su pedido: envío a domicilio o retiro en el local.
+CREATE TYPE tipo_entrega AS ENUM ('envio', 'retiro');
 
 -- ---------- Usuario ----------
 CREATE TABLE usuario (
@@ -79,8 +81,9 @@ CREATE TABLE venta_item (
   precio_unitario_aplicado  NUMERIC(10,2) NOT NULL CHECK (precio_unitario_aplicado >= 0),
   -- De qué contador sale la unidad vendida (venta normal vs. oferta de stock fallado)
   origen                    origen_stock NOT NULL DEFAULT 'disponible' CHECK (origen IN ('disponible', 'fallado')),
-  -- Costo de la unidad al momento de la venta (para el margen bruto). NULL si todavía no se cargó el costo.
-  costo_unitario_aplicado   NUMERIC(10,2) CHECK (costo_unitario_aplicado >= 0)
+  -- Costo de la unidad al momento de la venta (para el margen bruto).
+  -- Obligatorio: no se vende mercadería cuyo costo todavía no fue cargado.
+  costo_unitario_aplicado   NUMERIC(10,2) NOT NULL CHECK (costo_unitario_aplicado >= 0)
 );
 
 -- ---------- Pedido (mayorista) ----------
@@ -89,10 +92,18 @@ CREATE TABLE pedido (
   cliente_id          INTEGER NOT NULL REFERENCES cliente(id),
   fecha               TIMESTAMP NOT NULL DEFAULT now(),
   estado              estado_pedido NOT NULL DEFAULT 'pendiente',
+  tipo_entrega        tipo_entrega NOT NULL,
   direccion_envio     TEXT,
   numero_seguimiento  VARCHAR(100),
-  descuento           NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (descuento >= 0)
+  descuento           NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (descuento >= 0),
   -- Total, pagado y saldo NO se guardan: se calculan (ver vista v_pedido_totales).
+  -- Un pedido con envío necesita dirección.
+  CONSTRAINT chk_pedido_envio_con_direccion
+    CHECK (tipo_entrega <> 'envio' OR (direccion_envio IS NOT NULL AND btrim(direccion_envio) <> '')),
+  -- 'despachado' solo existe para envíos y 'listo_para_retirar' solo para retiros.
+  CONSTRAINT chk_pedido_estado_segun_entrega
+    CHECK ((estado <> 'despachado' OR tipo_entrega = 'envio')
+      AND (estado <> 'listo_para_retirar' OR tipo_entrega = 'retiro'))
 );
 
 CREATE TABLE pedido_item (
@@ -131,9 +142,9 @@ SELECT
   COALESCE(i.subtotal, 0) - p.descuento - COALESCE(g.pagado, 0) AS saldo
 FROM pedido p
 LEFT JOIN (SELECT pedido_id, SUM(cantidad * precio_unitario_aplicado) AS subtotal
-           FROM pedido_item GROUP BY pedido_id) i ON i.pedido_id = p.id
+            FROM pedido_item GROUP BY pedido_id) i ON i.pedido_id = p.id
 LEFT JOIN (SELECT pedido_id, SUM(monto) AS pagado
-           FROM pago GROUP BY pedido_id) g ON g.pedido_id = p.id;
+            FROM pago GROUP BY pedido_id) g ON g.pedido_id = p.id;
 
 -- ---------- Ingreso de mercadería ----------
 CREATE TABLE ingreso (
@@ -149,7 +160,9 @@ CREATE TABLE ingreso_item (
   variante_id         INTEGER NOT NULL REFERENCES variante(id),
   cantidad_recibida   INTEGER NOT NULL CHECK (cantidad_recibida >= 0),
   cantidad_fallada    INTEGER NOT NULL DEFAULT 0 CHECK (cantidad_fallada >= 0),
-  -- NULL = ingreso pendiente de costo: lo registra el perfil operativo y el administrador completa el precio.
+  -- NULL = ítem pendiente de costo: lo registra el perfil operativo (solo cantidades) y todavía NO suma stock.
+  -- Cuando el administrador completa el precio, el backend, en una sola transacción, guarda el precio,
+  -- suma el stock (disponible y fallado) y registra el movimiento 'ingreso'.
   precio_compra       NUMERIC(10,2) CHECK (precio_compra >= 0)
 );
 

@@ -96,6 +96,7 @@ erDiagram
         int cliente_id FK
         timestamp fecha
         estado_pedido estado
+        tipo_entrega tipo_entrega
         text direccion_envio
         varchar_100 numero_seguimiento
         numeric_10_2 descuento
@@ -172,11 +173,13 @@ variante (talle/color) mantiene tres contadores de stock independientes
 
 **Pedidos mayoristas** — `CLIENTE`, `PEDIDO`, `PEDIDO_ITEM`, `PAGO`,
 `HISTORIAL_ESTADO_PEDIDO`: el pedido reserva stock desde su creación, guarda
-su dirección de envío y su descuento; los pagos (la seña es el primero) y la
-historia de estados se registran en tablas propias.
+si se entrega por envío (con dirección) o por retiro en el local, y su
+descuento; los pagos (la seña es el primero) y la historia de estados se
+registran en tablas propias.
 
 **Abastecimiento** — `PROVEEDOR`, `INGRESO`, `INGRESO_ITEM`: cada ingreso
-agrupa lo recibido de un proveedor, con precio de compra por ítem.
+agrupa lo recibido de un proveedor, con precio de compra por ítem (el stock
+se suma cuando el ítem tiene precio).
 
 **Trazabilidad** — `MOVIMIENTO_STOCK`: historial de todo cambio de stock
 (ingreso, venta, reserva, liberación, confirmación de pedido, ajuste, falla).
@@ -226,12 +229,27 @@ permisos se validan en el backend, no en la base.
 - `historial_estado_pedido` conserva la secuencia de estados con fecha,
   usuario y motivo; `pedido.estado` guarda solo el estado actual. Escribir el
   historial en cada cambio de estado es responsabilidad del backend.
-- `ingreso_item.precio_compra` admite `NULL`: un ingreso con el costo sin
+- `ingreso_item.precio_compra` admite `NULL`: un ítem recibido con el costo sin
   cargar queda "pendiente de costo". Lo registra el perfil operativo (solo
-  cantidades) y el administrador completa el precio.
+  cantidades) y **todavía no suma stock**: esa mercadería no es apta para la
+  venta hasta que el administrador complete el precio. Al completarlo, el
+  backend, en una sola transacción, guarda el precio, suma el stock
+  (disponible y fallado) y registra el movimiento `ingreso`.
 - `venta_item.costo_unitario_aplicado` guarda el costo de la unidad al momento
-  de la venta, para calcular el margen bruto. Puede ser `NULL` si el costo
-  todavía no estaba cargado; esas ventas quedan fuera del cálculo del margen.
+  de la venta, para calcular el margen bruto. Es obligatorio (`NOT NULL`): como
+  la mercadería sin costo no tiene stock, siempre hay un costo que aplicar.
+  El costo sale del último `precio_compra` cargado de esa variante.
+- `pedido.tipo_entrega` distingue envío y retiro en el local, para cualquier
+  cliente. Los estados siguen dos caminos: envío `pendiente → confirmado →
+  despachado → entregado`; retiro `pendiente → confirmado → listo_para_retirar
+  → entregado`. La base impide `despachado` en un retiro y
+  `listo_para_retirar` en un envío, y exige dirección si es envío.
+- Un pedido que sigue `pendiente` (sin seña) más de 3 días se muestra como
+  vencido para que se contacte al cliente o se cancele. El plazo es una regla
+  de la aplicación: no se guarda en la base (se calcula con `pedido.fecha`).
+- Cancelar un pedido (solo si no está despachado, entregado ni totalmente pagado) libera
+  el stock reservado y conserva los pagos: la seña no se devuelve. Los pagos
+  de un pedido cancelado siguen contando como ingreso en los reportes.
 
 ### Convención de `origen` en `movimiento_stock`
 
