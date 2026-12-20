@@ -3,12 +3,13 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export function Login() {
-    const { usuario, login } = useAuth();
+    const { usuario, cargando, login } = useAuth();
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
+    if (cargando) return null;
     if (usuario) return <Navigate to="/" replace />;
 
     async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -32,7 +33,7 @@ export function Login() {
                 </label>
                 <label>
                     Contraseña
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </label>
                 {error && <p className="error">{error}</p>}
                 <button type="submit">Ingresar</button>

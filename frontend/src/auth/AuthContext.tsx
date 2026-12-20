@@ -1,8 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { api } from '../api/client';
 
 export type Rol = 'administrador' | 'operativo';
 
 export interface Usuario {
+    id: number;
     nombre: string;
     email: string;
     rol: Rol;
@@ -10,34 +12,41 @@ export interface Usuario {
 
 interface AuthValue {
     usuario: Usuario | null;
+    cargando: boolean;
     login: (email: string, password: string) => Promise<void>;
-    logout: () => void;
+    logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-// PROVISORIO: el backend todavía no tiene /api/auth/login.
-// Usa los usuarios del seed para poder armar las pantallas por rol.
-// Cuando exista el endpoint, solo cambia el cuerpo de login().
-const USUARIOS_DE_PRUEBA: Usuario[] = [
-    { nombre: 'Dueño', email: 'admin@tienda.com', rol: 'administrador' },
-    { nombre: 'Vendedora 1', email: 'vendedora1@tienda.com', rol: 'operativo' },
-];
-
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [usuario, setUsuario] = useState<Usuario | null>(null);
+    const [cargando, setCargando] = useState(true);
 
-    async function login(email: string, _password: string) {
-        const encontrado = USUARIOS_DE_PRUEBA.find((u) => u.email === email.trim().toLowerCase());
-        if (!encontrado) throw new Error('Email o contraseña incorrectos');
-        setUsuario(encontrado);
+    // Al abrir o recargar la página, pregunta si la cookie de sesión sigue siendo válida.
+    useEffect(() => {
+        api<{ user: Usuario }>('/auth/me')
+            .then((r) => setUsuario(r.user))
+            .catch(() => setUsuario(null)) // 401 = no hay sesión
+            .finally(() => setCargando(false));
+    }, []);
+
+    async function login(email: string, password: string) {
+        const r = await api<{ user: Usuario }>('/auth/login', { method: 'POST', body: { email, password } });
+        setUsuario(r.user);
     }
 
-    function logout() {
-        setUsuario(null);
+    async function logout() {
+        try {
+            await api('/auth/logout', { method: 'POST' });
+        } finally {
+            setUsuario(null);
+        }
     }
 
-    return <AuthContext.Provider value={{ usuario, login, logout }}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={{ usuario, cargando, login, logout }}>{children}</AuthContext.Provider>
+    );
 }
 
 export function useAuth(): AuthValue {

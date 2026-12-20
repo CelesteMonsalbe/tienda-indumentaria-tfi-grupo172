@@ -21,3 +21,4 @@ button { padding: 9px 12px; border: 0; border-radius: 6px; background: #2563eb; 
 
 .ok { color: #15803d; }
 .error { color: #b91c1c; }
+.cargando { padding: 30px; }
